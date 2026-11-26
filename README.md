@@ -1,26 +1,47 @@
 # SQL Data Warehouse Project
 
-An end-to-end data warehouse on **Microsoft SQL Server**, built with a Medallion architecture (Bronze, Silver, Gold). It loads raw CRM and ERP data, cleans and integrates it with T-SQL, and exposes a star schema ready for BI reporting.
+### Table of Contents
 
-## 📌 Executive Summary
+&emsp; 📌 [Overview](#-overview) \
+&emsp; 🛠️ [Skills Demonstrated](#️-skills-demonstrated) \
+&emsp; 🎯 [Project Brief](#-project-brief) \
+&emsp; 🏗️ [Data Architecture & Data Flow](#️-data-architecture--data-flow) \
+&emsp; 📐 [Data Modeling (Star schema)](#-data-modeling-star-schema) \
+&emsp; 💻 [Output Examples](#-output-examples) \
+&emsp; 🛡️ [Data Quality & Validation](#️-data-quality--validation) \
+&emsp; ⚙️ [Repository & Setup Guide](#️-repository--setup-guide) \
+&emsp; ✨ [Credits & Revisions](#-credits--revisions) \
+&emsp; 📜 [License](#-license) \
+&emsp; 👩🏻‍💻 [About Me](#-about-me) 
 
-Organizations that depend on data at scale need reliable, well-structured data warehouses to support business intelligence and analytical decision-making. This project consolidates customer, product, and sales data from two source systems into a single analytical model, covering three areas:
+💡 **Tip:** On the GitHub repository page, you can use the **Outline** button (☰) at the top right of this README to jump to any section.
+
+## 📌 Overview
+
+An end-to-end **data warehouse** on **Microsoft SQL Server** that loads, processes, and consolidates customer, product, and sales data from two source systems into a single analytical model ready for business intelligence (BI) reporting.
+
+The project covers three areas:
 
 - **Data architecture:** A three-layer design (Bronze, Silver, Gold) based on the Medallion pattern.
 - **ELT pipelines:** Bulk-loading CSV source files into SQL Server and transforming the data in place, layer by layer.
 - **Data modeling:** A star schema of fact and dimension views built for reporting.
 
-## 🧰 Skills Demonstrated
+This repository sits upstream of my **[SQL Data Analytics Project](https://github.com/czarks-dataworks/sql-data-analytics-project "Go to GitHub repository (czarks-dataworks)")** and follows the guided **[SQL Data Warehouse Project by Data With Baraa](https://github.com/DataWithBaraa/sql-data-warehouse-project "Go to GitHub repository")** (see [Credits & Revisions](#-credits--revisions) for improvements made on the original project).
 
-T-SQL · Stored procedures · Window functions · Data profiling and cleansing · Data aggregation and enrichment · Data integration · Dimensional modeling (star schema) · ELT pipeline design · Data quality validation
 
-## 💎 Project Requirements
+## 🛠️ Skills Demonstrated
 
-### Objective
+T-SQL · Stored Procedures · Bulk Insert · Window Functions · Data Profiling and Cleansing · Data Aggregation and Enrichment · Data Integration · Dimensional Modeling (Star Schema) · ELT Pipeline Design · Data Quality Validation
+
+## 🎯 Project Brief
+
+The following are the requirements from the guided project.
+
+**Objective**
 
 Develop a modern data warehouse using SQL Server to consolidate sales data, enabling analytical reporting and informed decision-making.
 
-### Specifications
+**Specifications**
 
 - **Data sources:** Import data from two source systems (CRM and ERP) provided as CSV files.
 - **Data quality:** Cleanse and resolve data quality issues prior to analysis.
@@ -28,11 +49,13 @@ Develop a modern data warehouse using SQL Server to consolidate sales data, enab
 - **Scope:** Focus on the latest dataset only; historization of data is not required.
 - **Documentation:** Provide clear documentation of the data model to support both business stakeholders and analytics teams.
 
-## 🏗 Data Architecture & Data Flow
+## 🏗️ Data Architecture & Data Flow
+
+[![Medallion architecture (high level): CRM and ERP CSV sources flow through Bronze (raw), Silver (cleaned), and Gold (star schema views) to BI, ad-hoc SQL queries, and ML for business users](docs/01_data_architecture.png)](docs/01_data_architecture.png "View image file in this repository")
+
+*Source: Data With Baraa*
 
 The architecture follows the **Medallion pattern**. Data is extracted from **Customer Relationship Management (CRM)** and **Enterprise Resource Planning (ERP)** systems as CSV files and moves through three layers:
-
-![Medallion architecture (high level): CRM and ERP CSV sources flow through Bronze (raw), Silver (cleaned), and Gold (star schema views) to BI, ad-hoc SQL queries, and ML for business users](docs/01_data_architecture.png)
 
 | Layer | Schema | Purpose | Transformations |
 |-------|--------|---------|-----------------|
@@ -42,33 +65,9 @@ The architecture follows the **Medallion pattern**. Data is extracted from **Cus
 
 ### Data Flow and Integration
 
-The diagram below shows how source tables flow from Bronze to Gold and how CRM and ERP data are joined.
+The diagram below shows how source tables flow from Bronze to Gold and how CRM and ERP data are joined at the Gold layer.
 
 ![Data flow diagram: six CRM and ERP tables load one-to-one from Bronze to Silver, then combine into the Gold views fact_sales, dim_customers, and dim_products](docs/04_data_flow.png)
-
-## 📂 Repository Structure
-
-```
-sql-data-warehouse-project/
-├── datasets/                 # Source data files (CSVs)
-├── docs/                     # Requirements, ERDs, diagrams, and other documentation
-├── scripts/
-│   ├── init_database.sql     # Database creation and schema initialization
-│   ├── bronze/               # DDL and ingestion scripts for the raw layer
-│   │   ├── ddl_bronze.sql
-│   │   └── proc_load_bronze.sql
-│   ├── silver/               # Transformation and data quality scripts
-│   │   ├── ddl_silver.sql
-│   │   └── proc_load_silver.sql
-│   └── gold/                 # Dimensional model views
-│       └── ddl_gold.sql
-├── tests/                    # Data quality validation scripts
-├── .gitignore
-├── LICENSE
-└── README.md
-```
-
-Further documentation and ERDs are in the [`docs/`](docs/) folder.
 
 ## 📐 Data Modeling (Star Schema)
 
@@ -80,7 +79,7 @@ The Gold layer is modeled as a **star schema** for fast analytical queries and s
 - **Facts**
   - `gold.fact_sales`: Transaction-level sales events capturing sales amounts, quantities, and foreign keys to the dimensions.
 
-## 📊 Example Output
+## 💻 Output Examples
 
 **Query:**
 
@@ -103,13 +102,59 @@ ORDER BY total_sales DESC;
 | Accessories |     700,262 |
 | Clothing    |     339,716 |
 
-## 🚀 Getting Started
+<p align="right"><a href="#sql-data-analytics-project">↑ Back to top</a></p>
+
+## 🛡️ Data Quality & Validation
+
+SQL validation scripts in the [`tests/`](tests/) folder are run after the Silver and Gold loads. They check for:
+
+- Primary key uniqueness and nullability (`IS NULL` checks, `GROUP BY ... HAVING COUNT(*) > 1`)
+- Out-of-range numeric values and date anomalies
+- Unwanted spaces and inconsistent values in text fields
+- Foreign key referential integrity between facts and dimensions
+
+**Sample issues found and resolved**
+
+| Issue | Where | Resolution |
+|-------|-------|------------|
+| Duplicate customer IDs | CRM customer table | Kept the most recent record per customer |
+| Invalid or out-of-range dates | CRM product table, ERP customer table | Applied the data handling rules specified in the course; business logic was applied to values that the rules did not cover |
+| Inconsistent gender and country values | CRM and ERP customer tables | Standardized to full, consistent values |
+| Inconsistent sales amount, quantity, and price | CRM sales table | Recomputed sales or price per row from the other fields, following the business rules |
+
+## ⚙️ Repository & Setup Guide
+
+### Repository Structure
+
+```
+sql-data-warehouse-project/
+├── datasets/                    # Source data files (CSVs)
+├── docs/                        # Requirements, ERDs, diagrams, and other documentation
+├── scripts/
+│   ├── init_database.sql        # Database creation and schema initialization
+│   ├── bronze/                  # DDL and ingestion scripts for the raw layer
+│   │   ├── ddl_bronze.sql
+│   │   └── proc_load_bronze.sql
+│   ├── silver/                  # Transformation and data quality scripts
+│   │   ├── ddl_silver.sql
+│   │   └── proc_load_silver.sql
+│   └── gold/                    # Dimensional model views
+│       └── ddl_gold.sql
+├── tests/                       # Data quality validation scripts
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+Further documentation and ERDs are in the [`docs/`](docs/) folder.
 
 ### Prerequisites
 
-- **Database:** [SQL Server 2022 Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
-- **Client tool:** [SQL Server Management Studio (SSMS)](https://learn.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms)
-- **Optional:** [draw.io](https://www.drawio.com/), to view or edit the architecture diagrams
+Make sure the following are installed and working on your computer:
+
+- **Database:** [SQL Server 2022 Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads "Go to download page") (or later versions)
+- **Client tool:** [SQL Server Management Studio (SSMS)](https://learn.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms "Go to download page")
+- **Optional:** [draw.io](https://www.drawio.com/ "Go to download page"), to view or edit the architecture diagrams
 
 ### Step-by-Step Setup
 
@@ -154,29 +199,11 @@ ORDER BY total_sales DESC;
      SELECT TOP 10 * FROM gold.fact_sales;
      ```
 
-## 🛡️ Data Quality & Validation
-
-SQL validation scripts in the [`tests/`](tests/) folder are run after the Silver and Gold loads. They check for:
-
-- Primary key uniqueness and nullability (`IS NULL` checks, `GROUP BY ... HAVING COUNT(*) > 1`)
-- Out-of-range numeric values and date anomalies
-- Unwanted spaces and inconsistent values in text fields
-- Foreign key referential integrity between facts and dimensions
-
-### Sample issues found and resolved
-
-| Issue | Where | Resolution |
-|-------|-------|------------|
-| Duplicate customer IDs | CRM customer table | Kept the most recent record per customer |
-| Invalid or out-of-range dates | CRM product table, ERP customer table | Applied the data handling rules specified in the course; business logic was applied to values that the rules did not cover |
-| Inconsistent gender and country values | CRM and ERP customer tables | Standardized to full, consistent values |
-| Inconsistent sales amount, quantity, and price | CRM sales table | Recomputed sales or price per row from the other fields, following the business rules |
-
-## 🙌 Credits & Revisions
+## ✨ Credits & Revisions
 
 [![Built with Data With Baraa](https://img.shields.io/badge/Built_with-Data_With_Baraa-F5B301?style=for-the-badge)](https://github.com/DataWithBaraa/sql-data-warehouse-project)
 
-This project follows the guided [SQL Data Warehouse Project](https://github.com/DataWithBaraa/sql-data-warehouse-project) from the Data With Baraa SQL course, which provides the datasets and the overall design.
+This project follows the guided [SQL Data Warehouse Project](https://github.com/DataWithBaraa/sql-data-warehouse-project) from the [Data With Baraa SQL course](https://www.youtube.com/watch?v=9GVqKuTVANE "Go to guided project on YouTube"), which provides the datasets and the overall design.
 
 The course presumes consultation with source data experts to define data transformation rules, particularly in the `silver layer`. As this was a learning exercise, I followed the rules given in the course and applied my own business logic where they were silent.
 
@@ -188,11 +215,13 @@ A major correction was made in the [silver layer stored procedure (table 6 of 6)
 
 This project is licensed under the [MIT License](LICENSE). The original copyright notice from the source project is retained alongside mine.
 
-## 👨‍💻 About Me
+## 👩🏻‍💻 About Me
 
-I am **Czarks**, an analytics professional with over a decade of experience using organizational data to understand and solve operational problems in banking and government. I am expanding my toolkit to include modern data tools such as SQL, and I am targeting BI and analytics engineering roles. I enjoy turning raw, messy data into clean, business-ready insights.
+I am **Czarks**, an analytics professional with over a decade of experience in banking and government, turning messy data into decisions people trust. I am exploring **analytics engineering** and expanding my toolkit to include modern data tools.
 
 - **GitHub:** [@czarks-dataworks](https://github.com/czarks-dataworks)
 - **LinkedIn:** [Czarina Besares](https://www.linkedin.com/in/czarinabesares/)
 
 Feel free to connect, or drop a star ⭐ if you found this project helpful.
+
+<p align="right"><a href="#sql-data-analytics-project">↑ Back to top</a></p>
