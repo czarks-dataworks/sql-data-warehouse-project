@@ -12,7 +12,7 @@
 &emsp; ⚙️ [Repository & Setup Guide](#️-repository--setup-guide) \
 &emsp; ✨ [Credits & Revisions](#-credits--revisions) \
 &emsp; 📜 [License](#-license) \
-&emsp; 👩🏻‍💻 [About Me](#-about-me) 
+&emsp; 👩🏻‍💻 [About Me](#about-me) 
 
 💡 **Tip:** On the GitHub repository page, you can use the **Outline** button (☰) at the top right of this README to jump to any section.
 
@@ -102,7 +102,7 @@ ORDER BY total_sales DESC;
 | Accessories |     700,262 |
 | Clothing    |     339,716 |
 
-<p align="right"><a href="#sql-data-analytics-project">↑ Back to top</a></p>
+<p align="right"><a href="#sql-data-warehouse-project">↑ Back to top</a></p>
 
 ## 🛡️ Data Quality & Validation
 
@@ -215,6 +215,7 @@ A major correction was made in the [silver layer stored procedure (table 6 of 6)
 
 This project is licensed under the [MIT License](LICENSE). The original copyright notice from the source project is retained alongside mine.
 
+<a id="about-me"></a>
 ## 👩🏻‍💻 About Me
 
 I am **Czarks**, an analytics professional with over a decade of experience in banking and government, turning messy data into decisions people trust. I am exploring **analytics engineering** and expanding my toolkit to include modern data tools.
@@ -224,4 +225,4 @@ I am **Czarks**, an analytics professional with over a decade of experience in b
 
 Feel free to connect, or drop a star ⭐ if you found this project helpful.
 
-<p align="right"><a href="#sql-data-analytics-project">↑ Back to top</a></p>
+<p align="right"><a href="#sql-data-warehouse-project">↑ Back to top</a></p>
