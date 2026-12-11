@@ -70,6 +70,8 @@ Develop a modern data warehouse using SQL Server to consolidate sales data, enab
 
 ## 🏗️ Data Architecture & Data Flow
 
+> 💡 **Data architecture** defines how data is collected, moved, transformed, organized, and consumed across systems to support reliable analysis and decision-making. Establishing it early, i.e., during requirements and design before building pipelines, prevents data silos, aligns business definitions, and supports scalability, governance, and security as needs evolve. This foundation prepares the data for downstream reporting, ad-hoc querying, and analytics workloads.
+
 [![Medallion architecture (high level): CRM and ERP CSV sources flow through Bronze (raw), Silver (cleaned), and Gold (star schema views) to BI, ad-hoc SQL queries, and ML for business users](docs/01_data_architecture.png)](docs/01_data_architecture.png "View image file in this repository")
 
 *Source: Data With Baraa*
@@ -82,7 +84,7 @@ The architecture follows the **Medallion pattern**. Data is extracted from **Cus
 | **Silver (Cleaned & Standardized)** | `silver` | Cleansed, transformed, and standardized data | Deduplication, trimming, data standardization, handling missing values, enforcing business rules |
 | **Gold (Analytical)** | `gold` | Business-ready star schema exposed as views, optimized for BI reporting | Joins across CRM and ERP, surrogate key generation, business logic |
 
-### Data Flow and Integration
+### Data Flow & Integration
 
 The diagram below shows how source tables flow from Bronze to Gold and how CRM and ERP data are joined at the Gold layer.
 
@@ -94,9 +96,11 @@ The Gold layer is modeled as a **star schema** for fast analytical queries and s
 
 - **Dimensions**
   - `gold.dim_customers`: Unified view of customer profiles and demographics, combining CRM and ERP data.
-  - `gold.dim_products`: Catalog of products, categories, subcategories, and pricing.
+  - `gold.dim_products`: Catalog of products, categories, subcategories, and cost.
 - **Facts**
   - `gold.fact_sales`: Transaction-level sales events capturing sales amounts, quantities, and foreign keys to the dimensions.
+
+> 💡 Other data modeling schemas exist, such as the **snowflake schema**, which splits dimensions into smaller related tables, and the **galaxy schema**, which links several fact tables through shared dimensions. This project uses a star schema because its simple structure is easy for both business users and analysts to understand, and it needs fewer joins, so queries run faster. It is also the structure that BI tools like Power BI work best with, which makes the Gold layer ready for dashboards without further reshaping.
 
 ## 💻 Output Examples
 
