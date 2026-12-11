@@ -18,24 +18,23 @@
 
 ## 📌 Overview
 
-An end-to-end **data warehouse** on **Microsoft SQL Server** that loads, processes, and consolidates customer, product, and sales data from two source systems into a single analytical model ready for business intelligence (BI) reporting.
+**What is a data warehouse?** It is a central repository where a company brings together data from its different business systems. The data is cleaned, standardized, integrated, and organized, then made accessible for analysis. By making harmonized, cross-functional data available in one place, the warehouse enables organizations to answer questions no single system can and gives authorized users the same trusted numbers to base decisions on.
 
-The project covers three areas:
+This project is an end-to-end data warehouse built using **Microsoft SQL Server (T-SQL)** that loads, processes, and consolidates customer, product, and sales data from two source systems into a single analytical model ready for business intelligence (BI) reporting. It covers three areas:
 
-- **Data architecture:** A three-layer design (Bronze, Silver, Gold) based on the Medallion pattern.
-- **ELT pipelines:** Bulk-loading CSV source files into SQL Server and transforming the data in place, layer by layer.
+- **Data architecture:** A three-layer design based on the Medallion pattern (Bronze, Silver, Gold).
+- **ELT pipelines:** Bulk-loading CSV source files into SQL Server and transforming the data, layer by layer.
 - **Data modeling:** A star schema of fact and dimension views built for reporting.
 
-This repository sits upstream of my **[SQL Data Analytics Project](https://github.com/czarks-dataworks/sql-data-analytics-project "Go to GitHub repository (czarks-dataworks)")** and follows the guided **[SQL Data Warehouse Project by Data With Baraa](https://github.com/DataWithBaraa/sql-data-warehouse-project "Go to GitHub repository")** (see [Credits & Revisions](#-credits--revisions) for improvements made on the original project).
+This project sits upstream of my **[SQL Data Analytics Project](https://github.com/czarks-dataworks/sql-data-analytics-project "Go to GitHub repository (czarks-dataworks)")** and follows the guided **[SQL Data Warehouse Project by Data With Baraa](https://github.com/DataWithBaraa/sql-data-warehouse-project "Go to GitHub repository")**. See [Credits & Revisions](#-credits--revisions) for my improvements to the original project and [Data Quality & Validation](#️-data-quality--validation) for my observations on the source data.
 
+> 💡 In data engineering, **upstream** refers to the sources and processes that produce or provide data, while **downstream** refers to the systems and processes that consume data after it has been processed. Upstream → Closer to the data origin. Downstream → Closer to the final consumer.
 
 ## 🛠️ Skills Demonstrated
 
 T-SQL · Stored Procedures · Bulk Insert · Window Functions · Data Profiling and Cleansing · Data Aggregation and Enrichment · Data Integration · Dimensional Modeling (Star Schema) · ELT Pipeline Design · Data Quality Validation
 
 ## 🎯 Project Brief
-
-The following are the requirements from the guided project.
 
 **Objective**
 
@@ -48,6 +47,26 @@ Develop a modern data warehouse using SQL Server to consolidate sales data, enab
 - **Integration:** Combine both sources into a single, user-friendly data model designed for analytical queries.
 - **Scope:** Focus on the latest dataset only; historization of data is not required.
 - **Documentation:** Provide clear documentation of the data model to support both business stakeholders and analytics teams.
+
+**Inputs**
+
+1. Files from the CRM system: `cust_info.csv`, `prd_info.csv`, and `sales_details.csv`
+2. Files from the ERP system: `CUST_AZ12.csv`, `LOC_A101.csv`, and `PX_CAT_G1V2.csv`
+
+**Deliverables**
+
+1. [`init_database.sql`](scripts/init_database.sql "Open script in repository") - Creates the `DataWarehouse` database and the three database schemas: `bronze`, `silver`, and `gold`. Each schema corresponds to a logical layer of the architecture.
+
+   > 💡 ***Database schema*** **versus** ***Data modeling schema.*** Both terms use the word *schema*, but they operate at different levels and solve different problems. A **database schema** is a container or logical "namespace" inside a database that groups objects (tables, views, stored procedures, among others) and helps manage access control. It lets you separate objects and avoid naming conflicts. For example, "bronze.dim_customers", "silver.dim_customers", and "gold.dim_customers" can exist inside the same database because each sits in its own schema: bronze, silver, and gold. On the other hand, a **data modeling schema** (e.g., the star schema in this project) defines how analytical tables relate to one another. The star schema organizes reference or attribute tables (a.k.a. *dimension tables*) around a table that stores events or transactions (a.k.a. *fact tables*).
+
+2. [`ddl_bronze.sql`](scripts/bronze/ddl_bronze.sql) - Creates the empty tables in the Bronze layer based on inspection of the source files. Column names and data types are defined.
+3. [`proc_load_bronze.sql`](scripts/bronze/proc_load_bronze.sql) - Stored procedure that loads data as-is from the six CSV files into the `bronze` schema.
+
+   > 💡 A **stored procedure** in SQL is a saved set of instructions that lives inside the database itself and runs on command, much like a saved macro in a spreadsheet or a preset button on a coffee machine. Instead of typing out a multi-step list of commands every time you need a task done, you save that sequence once under a name and trigger it whenever needed.
+
+4. [`ddl_silver.sql`](scripts/silver/ddl_silver.sql) - Creates the empty tables in the Silver layer based on inspection of the data in bronze. Data types are redefined when needed.
+5. [`proc_load_silver.sql`](scripts/silver/proc_load_silver.sql) - Stored procedure that transforms and loads data from the `bronze` schema into the `silver` schema.
+6. [`ddl_gold.sql`](scripts/gold/ddl_gold.sql) - Creates the views in the Gold layer following the star schema.
 
 ## 🏗️ Data Architecture & Data Flow
 
