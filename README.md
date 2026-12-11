@@ -286,7 +286,7 @@ SQL validation scripts in the [`tests/`](tests/) folder are run after the Silver
 ```
 sql-data-warehouse-project/
 ├── datasets/                    # Source data files (CSVs)
-├── docs/                        # Requirements, ERDs, diagrams, and other documentation
+├── docs/                        # Diagrams, data catalog, naming conventions, and other documentation
 ├── scripts/
 │   ├── init_database.sql        # Database creation and schema initialization
 │   ├── bronze/                  # DDL and ingestion scripts for the raw layer
@@ -327,8 +327,8 @@ Make sure the following are installed and working on your computer:
 3. **Deploy the Bronze layer:**
 
    - Run `scripts/bronze/ddl_bronze.sql` to create the staging tables.
+   - Update the CSV file paths in `scripts/bronze/proc_load_bronze.sql` to match the location of the `datasets/` folder on your machine. `BULK INSERT` requires absolute paths, and the files must be readable by SQL Server.
    - Run `scripts/bronze/proc_load_bronze.sql` to create the load procedure.
-   - Update the CSV file paths in `proc_load_bronze.sql` to match the location of the `datasets/` folder on your machine. `BULK INSERT` requires absolute paths, and the file must be readable by SQL Server.
    - Run the procedure:
 
      ```sql
@@ -362,11 +362,13 @@ Make sure the following are installed and working on your computer:
 
 This project follows the guided [SQL Data Warehouse Project](https://github.com/DataWithBaraa/sql-data-warehouse-project) from the [Data With Baraa SQL course](https://www.youtube.com/watch?v=9GVqKuTVANE "Go to guided project on YouTube"), which provides the datasets and the overall design.
 
-The course presumes consultation with source data experts to define data transformation rules, particularly in the `silver layer`. As this was a learning exercise, I followed the rules given in the course and applied my own business logic where they were silent.
+The course presumes consultation with source data experts to define data transformation rules, particularly in the Silver layer. As this was a learning exercise, I followed the rules given in the course and applied my own business logic where they were silent.
 
 Revisions were made in the scripts and diagrams to address typos and a few minor issues. Comments in the scripts were added or modified for specificity and clarity.
 
-A major correction was made in the [silver layer stored procedure (table 6 of 6)](scripts/silver/proc_load_silver.sql) that was not covered by the guided project: one id in the ERP product table differed by one letter from its CRM equivalent. It was transformed using CASE-WHEN (`'CO_PD'` -> `'CO_PE'`).
+A major correction was made in the [Silver layer stored procedure (table 6 of 6)](scripts/silver/proc_load_silver.sql) that was not covered by the guided project: one ID in the ERP category table differed by one letter from its CRM equivalent. It was transformed using CASE-WHEN (`'CO_PD'` -> `'CO_PE'`).
+
+Unless otherwise stated, all images are my own. This README is also written in my own words, especially catering to non-technical readers.
 
 ## 📜 License
 
