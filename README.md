@@ -233,21 +233,51 @@ This section presents how **sales data** is transformed layer by layer as it goe
 
 ## 🛡️ Data Quality & Validation
 
-SQL validation scripts in the [`tests/`](tests/) folder are run after the Silver and Gold loads. They check for:
+SQL validation scripts in the [`tests/`](tests/) folder are run after the Silver load and Gold view creation. They check for:
 
 - Primary key uniqueness and nullability (`IS NULL` checks, `GROUP BY ... HAVING COUNT(*) > 1`)
 - Out-of-range numeric values and date anomalies
 - Unwanted spaces and inconsistent values in text fields
 - Foreign key referential integrity between facts and dimensions
 
-**Sample issues found and resolved**
+### Data Source Limitations
 
-| Issue | Where | Resolution |
+**Product version dates are unreliable in the source.** In source file `prd_info.csv`, 200 of 397 rows have end dates (2007–2008) earlier than both their start dates and the first recorded sale (December 2010). The Silver layer keeps start dates and rebuilds the invalid end dates from the next version's start, as taught in the course. Tested against sales, start dates are also inaccurate: 119 of 130 sold products have orders before their earliest recorded start date, typically by about 6 months. Sales data is unaffected. The columns `start_date` and `cost` in the table `gold.dim_products` describe the current product version and should not be used for time-based analysis (e.g., product age, launch dates, historical margins).
+
+### Issues Found and Resolved
+
+**Bronze → Silver** (`silver.load_silver`)
+
+| Issue | Table | Resolution |
 |-------|-------|------------|
-| Duplicate customer IDs | CRM customer table | Kept the most recent record per customer |
-| Invalid or out-of-range dates | CRM product table, ERP customer table | Applied the data handling rules specified in the course; business logic was applied to values that the rules did not cover |
-| Inconsistent gender and country values | CRM and ERP customer tables | Standardized to full, consistent values |
-| Inconsistent sales amount, quantity, and price | CRM sales table | Recomputed sales or price per row from the other fields, following the business rules |
+| Duplicate and `NULL` customer IDs | `crm_cust_info` | Dropped `NULL` IDs; kept the most recent record per customer (`ROW_NUMBER()` by `cst_create_date DESC`) |
+| Unwanted spaces in names | `crm_cust_info` | Applied `TRIM()` to first and last names |
+| Coded marital status and gender (`S`/`M`, `F`/`M`) | `crm_cust_info` | Mapped to `Single`/`Married` and `Female`/`Male`; anything else becomes `n/a` |
+| Category ID and product key combined in one column | `crm_prd_info` | Split into `cat_id` (first 5 characters, `-` replaced with `_`) and `prd_key` |
+| Missing product cost | `crm_prd_info` | Replaced `NULL` with `0` |
+| Coded product line (`M`, `R`, `S`, `T`) | `crm_prd_info` | Mapped to `Mountain`, `Road`, `Other Sales`, `Touring`; anything else becomes `n/a` |
+| End date earlier than start date | `crm_prd_info` | Derived end date as one day before the next start date for the same product (`LEAD`) |
+| Date/time stored where only a date is needed | `crm_prd_info` | Cast `DATETIME` to `DATE` |
+| Dates stored as integers (`YYYYMMDD`); `0` and malformed values | `crm_sales_details` | Set invalid values (`0` or not 8 digits) to `NULL`; cast the rest to `DATE` |
+| Sales amount missing, non-positive, or not equal to quantity × price | `crm_sales_details` | Recalculated as `quantity × ABS(price)` |
+| Price missing or non-positive | `crm_sales_details` | Derived as `sales ÷ quantity` (`NULLIF` guards against division by zero) |
+| `NAS` prefix on customer IDs | `erp_cust_az12` | Removed the prefix so IDs match the CRM customer key |
+| Birthdates in the future | `erp_cust_az12` | Set to `NULL` |
+| Inconsistent gender values (`F`, `M`, full words, blanks) | `erp_cust_az12` | Standardized to `Female`/`Male`; anything else becomes `n/a` |
+| Hyphens in customer IDs | `erp_loc_a101` | Removed so IDs match the CRM customer key |
+| Country codes, stray spaces, blank or `NULL` values | `erp_loc_a101` | Trimmed; `DE` → `Germany`, `US`/`USA` → `United States`; blank/`NULL` → `n/a` |
+| Category ID that doesn't match the product table (`CO_PD`) | `erp_px_cat_g1v2` | Corrected to `CO_PE` so it joins to `crm_prd_info` |
+
+**Silver → Gold** (views)
+
+| Issue | View | Resolution |
+|-------|------|------------|
+| Customer attributes spread across three sources | `dim_customers` | Joined CRM customers with ERP birthdate/gender and ERP country on the customer key |
+| Gender conflict between CRM and ERP | `dim_customers` | CRM is the master; ERP is used only when CRM is `n/a` |
+| No stable key for the dimension | `dim_customers`, `dim_products` | Generated surrogate keys with `ROW_NUMBER()` |
+| Historical product records | `dim_products` | Kept only current records (`prd_end_dt IS NULL`) |
+| Category details held in a separate ERP table | `dim_products` | Joined on category ID to add category, subcategory, and maintenance |
+| Fact table referencing source IDs instead of dimension keys | `fact_sales` | Looked up `product_key` and `customer_key` from the dimensions |
 
 ## ⚙️ Repository & Setup Guide
 
