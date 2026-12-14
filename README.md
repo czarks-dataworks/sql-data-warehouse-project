@@ -90,6 +90,22 @@ The diagram below shows how source tables flow from Bronze to Gold and how CRM a
 
 ![Data flow diagram: six CRM and ERP tables load one-to-one from Bronze to Silver, then combine into the Gold views fact_sales, dim_customers, and dim_products](docs/04_data_flow.png)
 
+### Data Lineage
+Column-level lineage for every Gold column (Gold → Silver → Bronze → source CSV), with transformation rules, data types and the script each rule comes from. Every rule was checked against the Bronze, Silver and Gold scripts. See [Gold column lineage file](docs/10_gold_column_lineage.xlsx) in `docs/`.
+
+### Data Lineage
+
+> 💡 **What is data lineage?** It is the "family tree" of a value. Lineage shows where each piece of data came from, and what was done to it along the way. If a report shows a customer's country as "Germany", lineage tells you the source file it came from and the cleaning applied (the raw code `DE` was converted to the full name).
+
+This project moves data through three stages: raw (Bronze), cleaned (Silver) and business-ready (Gold). Lineage lets anyone trace a Gold figure back to its source. It also shows what would be affected if a source file changes, and why a value may differ from the original file.
+
+The [lineage file](docs/10_gold_column_lineage.xlsx) covers every column in the three Gold tables (`dim_customers`, `dim_products`, `fact_sales`). Each row follows one column back through Silver and Bronze to its source CSV file, and shows:
+
+- **Where it came from:** source table, column and file
+- **What was done to it:** the cleaning or business rule, and the layer where it happens
+- **Data types:** at each stage
+- **Where to find it in the code:** the script that applies each rule
+
 ## 📐 Data Modeling (Star Schema)
 
 The Gold layer is modeled as a **star schema** for fast analytical queries and straightforward integration with BI tools.
@@ -368,7 +384,9 @@ Revisions were made in the scripts and diagrams to address typos and a few minor
 
 A major correction was made in the [Silver layer stored procedure (table 6 of 6)](scripts/silver/proc_load_silver.sql) that was not covered by the guided project: one ID in the ERP category table differed by one letter from its CRM equivalent. It was transformed using CASE-WHEN (`'CO_PD'` -> `'CO_PE'`).
 
-Unless otherwise stated, all images are my own. This README is also written in my own words, especially catering to non-technical readers.
+**Added beyond the course:** The guided project does not include data lineage. I created the [column-level lineage file](docs/10_gold_column_lineage.xlsx) myself to document every Gold column, from its source CSV through Bronze and Silver. It records each rule as implemented in the scripts, including the `CO_PD` correction above, and was checked against the scripts and the source files.
+
+Unless otherwise stated, all images are my own. This README is also written in my own words, especially catering to non-technical readers, with AI assistance for drafting and checking some of the documentation.
 
 ## 📜 License
 
